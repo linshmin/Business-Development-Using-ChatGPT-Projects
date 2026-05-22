@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用 ChatGPT 打造陌生開發系統｜蓓姿媞美麗代言人</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #0ea5e9;
+    --sky-mid: #38bdf8;
+    --sky-light: #bae6fd;
+    --sky-pale: #e0f2fe;
+    --cloud: #ffffff;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --gold: #f59e0b;
+    --gold-light: #fef3c7;
+    --coral: #f97316;
+    --coral-light: #ffedd5;
+    --text-dark: #0c4a6e;
+    --text-mid: #075985;
+    --text-body: #1e3a5f;
+    --text-muted: #64a5c8;
+    --white: #ffffff;
+    --card-bg: rgba(255,255,255,0.85);
+    --card-border: rgba(255,255,255,0.6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    color: var(--text-body);
+    overflow-x: hidden;
+    background: #e0f2fe;
+  }
+
+  /* ===== SKY BACKGROUND ===== */
+  .sky-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(180deg,
+      #0369a1 0%,
+      #0ea5e9 20%,
+      #38bdf8 45%,
+      #7dd3fc 65%,
+      #bae6fd 80%,
+      #e0f2fe 100%
+    );
+  }
+
+  /* Animated clouds */
+  .clouds-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.75);
+    border-radius: 50px;
+    filter: blur(2px);
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud-1 { width: 200px; height: 60px; top: 8%; left: -220px; animation-duration: 55s; opacity: 0.7; }
+  .cloud-1::before { width: 100px; height: 80px; top: -35px; left: 30px; }
+  .cloud-1::after { width: 70px; height: 60px; top: -25px; left: 100px; }
+
+  .cloud-2 { width: 150px; height: 45px; top: 18%; left: -170px; animation-duration: 75s; animation-delay: -20s; opacity: 0.55; }
+  .cloud-2::before { width: 80px; height: 65px; top: -28px; left: 20px; }
+  .cloud-2::after { width: 55px; height: 45px; top: -18px; left: 80px; }
+
+  .cloud-3 { width: 260px; height: 70px; top: 5%; left: -280px; animation-duration: 90s; animation-delay: -40s; opacity: 0.6; }
+  .cloud-3::before { width: 120px; height: 95px; top: -42px; left: 40px; }
+  .cloud-3::after { width: 90px; height: 70px; top: -30px; left: 130px; }
+
+  .cloud-4 { width: 120px; height: 38px; top: 28%; left: -140px; animation-duration: 65s; animation-delay: -10s; opacity: 0.45; }
+  .cloud-4::before { width: 65px; height: 55px; top: -23px; left: 18px; }
+  .cloud-4::after { width: 45px; height: 38px; top: -16px; left: 65px; }
+
+  .cloud-5 { width: 180px; height: 55px; top: 38%; left: -200px; animation-duration: 80s; animation-delay: -55s; opacity: 0.4; }
+  .cloud-5::before { width: 90px; height: 72px; top: -32px; left: 28px; }
+  .cloud-5::after { width: 68px; height: 52px; top: -22px; left: 92px; }
+
+  @keyframes floatCloud {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 300px)); }
+  }
+
+  /* Birds SVG */
+  .birds {
+    position: fixed;
+    top: 12%;
+    left: -200px;
+    z-index: -1;
+    animation: flyBirds 60s linear infinite;
+    opacity: 0.5;
+  }
+  @keyframes flyBirds {
+    from { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(60vw) translateY(-30px); }
+    to { transform: translateX(calc(100vw + 250px)) translateY(20px); }
+  }
+
+  /* ===== LAYOUT ===== */
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 80px 20px 60px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.9);
+    color: var(--teal);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 6px 20px;
+    border-radius: 50px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .hero h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.3;
+    text-shadow: 0 2px 20px rgba(3,105,161,0.4);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span {
+    color: #fde68a;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,0.88);
+    line-height: 1.8;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+
+  .hero-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 16px 28px;
+    box-shadow: 0 8px 32px rgba(3,105,161,0.15);
+  }
+
+  .hero-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #0d9488);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+
+  .hero-avatar-text { text-align: left; }
+  .hero-avatar-text h3 { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .hero-avatar-text p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 50px;
+    background: var(--sky-pale);
+    color: var(--sky-top);
+    font-weight: 500;
+  }
+
+  /* ===== SECTION TITLES ===== */
+  .section-header {
+    text-align: center;
+    margin: 60px 0 32px;
+  }
+
+  .section-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    color: var(--white);
+    text-shadow: 0 2px 12px rgba(3,105,161,0.3);
+    line-height: 1.4;
+  }
+
+  .section-title span { color: #fde68a; }
+
+  /* ===== GLASS CARDS ===== */
+  .glass-card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255,255,255,0.7);
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(3,105,161,0.12), 0 1px 0 rgba(255,255,255,0.8) inset;
+    overflow: hidden;
+  }
+
+  /* ===== STORY BAR ===== */
+  .story-bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 28px;
+    background: linear-gradient(135deg, rgba(14,165,233,0.12), rgba(13,148,136,0.08));
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.8);
+    margin-bottom: 32px;
+    backdrop-filter: blur(12px);
+  }
+
+  .story-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #0d9488);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.4);
+  }
+
+  .story-text h3 { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+  .story-text p { font-size: 13px; color: #1e6a8e; line-height: 1.6; }
+
+  /* ===== STEPS ===== */
+  .steps-stack { display: flex; flex-direction: column; gap: 16px; }
+
+  .step-item {
+    background: rgba(255,255,255,0.88);
+    border: 1.5px solid rgba(255,255,255,0.7);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(3,105,161,0.08);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .step-item:hover { box-shadow: 0 8px 36px rgba(3,105,161,0.18); transform: translateY(-2px); }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .step-header:hover { background: rgba(224,242,254,0.5); }
+
+  .step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    flex-shrink: 0;
+    color: white;
+  }
+  .num-1 { background: linear-gradient(135deg,#0ea5e9,#0369a1); box-shadow: 0 4px 12px rgba(14,165,233,0.4); }
+  .num-2 { background: linear-gradient(135deg,#0d9488,#065f46); box-shadow: 0 4px 12px rgba(13,148,136,0.4); }
+  .num-3 { background: linear-gradient(135deg,#f59e0b,#d97706); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
+  .num-4 { background: linear-gradient(135deg,#f97316,#ea580c); box-shadow: 0 4px 12px rgba(249,115,22,0.4); }
+  .num-5 { background: linear-gradient(135deg,#8b5cf6,#6d28d9); box-shadow: 0 4px 12px rgba(139,92,246,0.4); }
+
+  .step-head-text { flex: 1; }
+  .step-head-text h3 { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+  .step-head-text p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+  .step-arrow {
+    font-size: 20px; color: var(--text-muted);
+    transition: transform 0.3s ease;
+  }
+
+  .step-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1.5px solid rgba(186,230,253,0.5);
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-body.open { display: block; }
+  .step-arrow.open { transform: rotate(90deg); }
+
+  .step-desc {
+    font-size: 14px; color: #1e6a8e; line-height: 1.8;
+    margin: 16px 0 12px;
+  }
+
+  /* ===== PROMPT BOX ===== */
+  .prompt-box {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border: 1.5px solid #bae6fd;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-top: 12px;
+  }
+
+  .prompt-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: #0369a1;
+    margin-bottom: 10px;
+  }
+
+  .prompt-label .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #0ea5e9;
+  }
+
+  .prompt-text {
+    font-size: 13px;
+    color: #0c4a6e;
+    line-height: 1.8;
+    font-family: 'Noto Sans TC', monospace;
+    white-space: pre-wrap;
+  }
+
+  /* ===== SUCCESS BOX ===== */
+  .success-box {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 1.5px solid #86efac;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-top: 12px;
+  }
+
+  .success-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: #166534;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .success-text { font-size: 13px; color: #166534; line-height: 1.7; }
+
+  /* ===== TIP BOX ===== */
+  .tip-box {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1.5px solid #fcd34d;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-top: 12px;
+  }
+
+  .tip-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; color: #92400e;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .tip-text { font-size: 13px; color: #92400e; line-height: 1.7; }
+
+  /* ===== VISIT TIMELINE ===== */
+  .visit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .visit-card {
+    background: rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1.5px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 20px rgba(3,105,161,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .visit-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(3,105,161,0.18); }
+
+  .visit-phase {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 14px; border-radius: 50px;
+    margin-bottom: 16px;
+  }
+
+  .phase-before { background: #dbeafe; color: #1d4ed8; }
+  .phase-during { background: #fef3c7; color: #92400e; }
+  .phase-after { background: #fce7f3; color: #9d174d; }
+
+  .visit-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .visit-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--text-body); line-height: 1.6;
+  }
+
+  .visit-list li .bullet {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: white;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .bull-blue { background: #3b82f6; }
+  .bull-gold { background: #f59e0b; }
+  .bull-pink { background: #ec4899; }
+
+  .visit-list li strong { font-weight: 700; color: var(--text-dark); }
+
+  /* ===== LAW 73855 ===== */
+  .law-hero {
+    text-align: center;
+    padding: 32px 24px;
+    background: linear-gradient(135deg, rgba(14,165,233,0.1), rgba(13,148,136,0.08));
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.7);
+    margin-bottom: 28px;
+  }
+
+  .law-formula {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(13px, 2.5vw, 16px);
+    color: var(--text-dark);
+    font-weight: 600;
+    line-height: 2;
+  }
+
+  .law-eq {
+    display: inline-block;
+    background: linear-gradient(135deg, #0ea5e9, #0d9488);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: clamp(15px, 3vw, 20px);
+    font-weight: 800;
+  }
+
+  .law-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .law-bar-card {
+    background: rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 24px 16px;
+    text-align: center;
+    border: 1.5px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 20px rgba(3,105,161,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .law-bar-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .bar-body::before { background: linear-gradient(90deg, #0ea5e9, #0369a1); }
+  .bar-voice::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .bar-word::before { background: linear-gradient(90deg, #0d9488, #065f46); }
+
+  .law-pct {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 38px; font-weight: 800;
+    line-height: 1.1; margin-bottom: 6px;
+  }
+  .pct-blue { color: #0369a1; }
+  .pct-gold { color: #d97706; }
+  .pct-teal { color: #0d9488; }
+
+  .law-bar-title { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+  .law-bar-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .law-detail-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  .law-expand {
+    background: rgba(255,255,255,0.88);
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.7);
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(3,105,161,0.07);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+
+  .law-expand:hover { box-shadow: 0 8px 32px rgba(3,105,161,0.16); transform: translateY(-2px); }
+
+  .law-expand-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 24px; cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .law-expand-header:hover { background: rgba(224,242,254,0.4); }
+
+  .law-stripe {
+    width: 6px; height: 36px; border-radius: 3px; flex-shrink: 0;
+  }
+  .stripe-blue { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
+  .stripe-gold { background: linear-gradient(180deg, #f59e0b, #d97706); }
+  .stripe-teal { background: linear-gradient(180deg, #0d9488, #065f46); }
+
+  .law-expand-head-text { flex: 1; }
+  .law-expand-head-text h3 { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .law-expand-head-text p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  .law-expand-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1.5px solid rgba(186,230,253,0.4);
+    animation: slideDown 0.3s ease;
+  }
+
+  .law-expand-body.open { display: block; }
+
+  .checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; color: var(--text-body); line-height: 1.7;
+  }
+
+  .check-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: white; font-weight: 800;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .ci-blue { background: #0ea5e9; }
+  .ci-gold { background: #f59e0b; }
+  .ci-teal { background: #0d9488; }
+
+  .compare-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-top: 14px;
+  }
+
+  .compare-bad {
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    border: 1.5px solid #fca5a5;
+    border-radius: 14px; padding: 14px 16px;
+  }
+
+  .compare-good {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 1.5px solid #86efac;
+    border-radius: 14px; padding: 14px 16px;
+  }
+
+  .compare-label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; margin-bottom: 8px;
+  }
+
+  .label-bad { color: #dc2626; }
+  .label-good { color: #16a34a; }
+  .compare-bad p { font-size: 13px; color: #991b1b; line-height: 1.6; }
+  .compare-good p { font-size: 13px; color: #166534; line-height: 1.6; }
+
+  /* ===== CLOSING ===== */
+  .closing-section {
+    text-align: center;
+    padding: 60px 32px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255,255,255,0.8);
+    border-radius: 28px;
+    box-shadow: 0 12px 48px rgba(3,105,161,0.15);
+    margin-top: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .closing-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0ea5e9, #0d9488, #f59e0b, #f97316);
+  }
+
+  .closing-icon {
+    font-size: 48px; margin-bottom: 20px;
+    display: block;
+  }
+
+  .closing-section h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .closing-section h2 .highlight { color: #0ea5e9; }
+
+  .closing-section p {
+    font-size: 15px; color: #1e6a8e;
+    line-height: 2; max-width: 480px; margin: 0 auto;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(3,105,161,0.75);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding: 0 20px;
+  }
+
+  .nav-inner {
+    max-width: 860px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+
+  .nav-brand {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 15px; font-weight: 700; color: white;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex; gap: 4px;
+  }
+
+  .nav-links a {
+    font-size: 13px; color: rgba(255,255,255,0.8);
+    text-decoration: none; padding: 6px 14px;
+    border-radius: 50px; transition: all 0.2s;
+  }
+
+  .nav-links a:hover {
+    background: rgba(255,255,255,0.15); color: white;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 3px; background: linear-gradient(90deg, #0ea5e9, #0d9488, #f59e0b);
+    z-index: 200;
+    transition: width 0.1s;
+    width: 0%;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .law-bars { grid-template-columns: 1fr; gap: 12px; }
+    .compare-row { grid-template-columns: 1fr; }
+    .visit-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 16px 40px; }
+  }
+
+  /* ===== FADE IN ON SCROLL ===== */
+  .fade-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1; transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-bg"></div>
+
+<div class="clouds-layer">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4"></div>
+  <div class="cloud cloud-5"></div>
+</div>
+
+<svg class="birds" width="120" height="40" viewBox="0 0 120 40">
+  <path d="M10 20 Q15 14 20 20 Q25 14 30 20" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" fill="none"/>
+  <path d="M45 12 Q50 6 55 12 Q60 6 65 12" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" fill="none"/>
+  <path d="M80 28 Q84 23 88 28 Q92 23 96 28" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="none"/>
+</svg>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-brand">🌿 蓓姿媞 × ChatGPT</a>
+    <div class="nav-links">
+      <a href="#steps">五步驟</a>
+      <a href="#visit">拜訪前中後</a>
+      <a href="#law">73855法則</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✦ 蓓姿媞美麗代言人專屬教學</div>
+    <h1>用 ChatGPT <span>專案功能</span><br>打造你的陌生開發系統</h1>
+    <p class="hero-sub">完全不懂 ChatGPT 也沒關係<br>跟著美玲的故事，一步一步學會整套開發流程</p>
+    <div class="hero-card">
+      <div class="hero-avatar">美</div>
+      <div class="hero-avatar-text">
+        <h3>今天的主角：美玲</h3>
+        <p>36歲小學老師，長期久坐、肩頸腰背痠痛</p>
+        <div class="tag-row">
+          <span class="tag">久坐族</span>
+          <span class="tag">肩頸痠痛</span>
+          <span class="tag">有防備心</span>
+          <span class="tag">注重健康</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section id="steps">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">Step by Step</div>
+      <div class="section-title">五個步驟，<span>跟著美玲走一遍</span></div>
+    </div>
+
+    <div class="glass-card fade-in" style="padding: 28px;">
+
+      <div class="story-bar">
+        <div class="story-icon">美</div>
+        <div class="story-text">
+          <h3>為什麼用美玲當例子？</h3>
+          <p>從 Step 2 設定角色、Step 3 拜訪前備戰、到 Step 4 追蹤後續，全部以美玲為主線貫穿，讓你一眼就看懂「一個真實客戶的完整開發流程」長什麼樣子。</p>
+        </div>
+      </div>
+
+      <div class="steps-stack">
+
+        <!-- Step 1 -->
+        <div class="step-item">
+          <div class="step-header" onclick="toggleStep('s1', this)">
+            <div class="step-num num-1">1</div>
+            <div class="step-head-text">
+              <h3>建立你的 ChatGPT 專案</h3>
+              <p>30秒完成，建立你的專屬業務助理</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="step-body" id="s1">
+            <p class="step-desc">左側欄找到「<strong>專案</strong>」→ 點「<strong>新增專案</strong>」→ 命名為「<strong>陌生開發客戶管理</strong>」</p>
+            <div class="tip-box">
+              <div class="tip-label">💡 這個動作的目的</div>
+              <div class="tip-text">「專案」就像一個有記憶的工作夾。你在裡面說的每一句話，ChatGPT 都會記住脈絡，不需要每次重新介紹自己，省時又精準。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-item">
+          <div class="step-header" onclick="toggleStep('s2', this)">
+            <div class="step-num num-2">2</div>
+            <div class="step-head-text">
+              <h3>設定你的角色背景</h3>
+              <p>告訴 ChatGPT 你是誰，之後每次幫你都更精準</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="step-body" id="s2">
+            <p class="step-desc">進入專案後，點「<strong>+</strong>」開啟新聊天，把以下文字<strong>複製貼上後送出</strong>：</p>
+            <div class="prompt-box">
+              <div class="prompt-label"><span class="dot"></span> 複製這段話，貼到 ChatGPT</div>
+              <div class="prompt-text">你好，請記住我的角色背景：
+
+我是蓓姿媞的美麗代言人，
+專注於脊椎保護領域的健康產品推廣。
+
+蓓姿媞幫助人們透過保護脊椎，
+找回健康、美麗與自信的生活品質。
+
+我的目標客群：久坐上班族、
+肩頸腰背痠痛困擾者、注重健康的女性。
+
+請記住這些，之後協助我開發陌生客戶、
+設計話術、撰寫追蹤訊息。</div>
+            </div>
+            <div class="success-box">
+              <div class="success-label">✓ ChatGPT 這樣回覆代表設定成功</div>
+              <div class="success-text">「好的！我已記住你是蓓姿媞的美麗代言人，專注脊椎保護領域。之後我會以這個背景協助你開發客戶、設計話術與追蹤訊息，有什麼我可以幫你的？」</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-item">
+          <div class="step-header" onclick="toggleStep('s3', this)">
+            <div class="step-num num-3">3</div>
+            <div class="step-head-text">
+              <h3>拜訪美玲前：讓 ChatGPT 幫你備戰</h3>
+              <p>開場白、破冰問題、預想拒絕，一次準備好</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="step-body" id="s3">
+            <p class="step-desc">在<strong>同一個專案</strong>裡，點「<strong>+</strong>」開新聊天，貼上以下指令：</p>
+            <div class="prompt-box">
+              <div class="prompt-label"><span class="dot"></span> 拜訪前輸入這段</div>
+              <div class="prompt-text">我明天要去拜訪美玲，
+她是36歲的小學老師，
+長時間坐著批改作業，常常肩頸腰背痠痛，
+對健康產品有點好奇但對業務員有防備心。
+
+請幫我設計：
+1. 一個自然不像推銷的開場白
+2. 三個可以讓她說出身體困擾的破冰問題
+3. 如果她說「我不需要」要怎麼應對</div>
+            </div>
+            <div class="tip-box">
+              <div class="tip-label">💡 新手小提醒</div>
+              <div class="tip-text">因為你在 Step 2 設定好角色，ChatGPT 這次的回覆會自動結合蓓姿媞脊椎保護的角度，不需要再重新說明，直接拿來用就好！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-item">
+          <div class="step-header" onclick="toggleStep('s4', this)">
+            <div class="step-num num-4">4</div>
+            <div class="step-head-text">
+              <h3>拜訪美玲後：記錄與追蹤</h3>
+              <p>把今天聊到的重點丟給 ChatGPT，讓它幫你設計後續</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="step-body" id="s4">
+            <p class="step-desc">回來後在<strong>同一個專案</strong>再開一個新聊天，貼上：</p>
+            <div class="prompt-box">
+              <div class="prompt-label"><span class="dot"></span> 拜訪後輸入這段</div>
+              <div class="prompt-text">今天拜訪美玲的情況：
+她很認同脊椎保護的重要性，
+但說「效果不確定，要再想想」，
+她有提到她媽媽也有嚴重腰痠的問題。
+
+請幫我：
+1. 設計一則溫暖不推銷的 LINE 感謝訊息
+2. 三天後的追蹤訊息（從她媽媽的腰痠切入）
+3. 下次見面可以深入的話題方向</div>
+            </div>
+            <div class="success-box">
+              <div class="success-label">✓ 為什麼要記錄這些細節？</div>
+              <div class="success-text">美玲媽媽的腰痠，就是下次拜訪最自然的切入點。把每位客戶的細節存在專案裡，久了就是你獨一無二的客戶資料庫，別人複製不走的競爭力！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-item">
+          <div class="step-header" onclick="toggleStep('s5', this)">
+            <div class="step-num num-5">5</div>
+            <div class="step-head-text">
+              <h3>每月回顧：讓系統越來越強</h3>
+              <p>月底花10分鐘，讓下個月的自己更厲害</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="step-body" id="s5">
+            <div class="prompt-box">
+              <div class="prompt-label"><span class="dot"></span> 每月月底輸入這段</div>
+              <div class="prompt-text">這個月我拜訪了12位陌生客戶，成交3位。
+大部分人卡在「效果不確定，要再想想」。
+
+請以蓓姿媞脊椎保護產品為基礎，
+幫我分析這個月的卡關原因，
+並給我下個月開發陌生客戶的具體改善策略。</div>
+            </div>
+            <div class="tip-box">
+              <div class="tip-label">📈 長期累積的力量</div>
+              <div class="tip-text">每個月回顧一次，三個月後你的話術和策略會和剛開始完全不同。這就是用 AI 讓自己持續進化的方法！每一位美玲都會讓你更強。</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT PHASES -->
+  <section id="visit">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">Before · During · After</div>
+      <div class="section-title">陌生拜訪的 <span>「前中後」</span> 準備工作</div>
+    </div>
+
+    <div class="visit-grid fade-in">
+
+      <div class="visit-card">
+        <div class="visit-phase phase-before">🔵 拜訪前｜備戰期</div>
+        <ul class="visit-list">
+          <li>
+            <span class="bullet bull-blue">1</span>
+            <span><strong>客戶情報蒐集</strong><br>職業、作息、是否久坐、有無肩頸腰背困擾</span>
+          </li>
+          <li>
+            <span class="bullet bull-blue">2</span>
+            <span><strong>設定明確目標</strong><br>這次是「建立信任」還是「產品體驗邀約」？</span>
+          </li>
+          <li>
+            <span class="bullet bull-blue">3</span>
+            <span><strong>準備開場白</strong><br>從「健康話題」切入，不急著談產品</span>
+          </li>
+          <li>
+            <span class="bullet bull-blue">4</span>
+            <span><strong>預想拒絕情境</strong><br>準備「產品太貴」「效果不確定」等3個應對話術</span>
+          </li>
+          <li>
+            <span class="bullet bull-blue">5</span>
+            <span><strong>儀表與道具</strong><br>名片、產品資料、個人體驗故事</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="visit-card">
+        <div class="visit-phase phase-during">🟡 拜訪中｜執行期</div>
+        <ul class="visit-list">
+          <li>
+            <span class="bullet bull-gold">1</span>
+            <span><strong>前3分鐘建立好感</strong><br>不談產品，先關心對方的日常與身體狀況</span>
+          </li>
+          <li>
+            <span class="bullet bull-gold">2</span>
+            <span><strong>傾聽多於說話</strong><br>讓對方說出身體困擾，你再對症提供解方</span>
+          </li>
+          <li>
+            <span class="bullet bull-gold">3</span>
+            <span><strong>挖掘需求</strong><br>「妳平常坐著工作幾小時？肩頸有沒有常不舒服？」</span>
+          </li>
+          <li>
+            <span class="bullet bull-gold">4</span>
+            <span><strong>自然導入產品</strong><br>從對方痛點切入脊椎保護的重要性，再介紹蓓姿媞</span>
+          </li>
+          <li>
+            <span class="bullet bull-gold">5</span>
+            <span><strong>結尾留下鉤子</strong><br>「我可以讓你先體驗看看，感受一下差異」</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="visit-card">
+        <div class="visit-phase phase-after">🩷 拜訪後｜追蹤期</div>
+        <ul class="visit-list">
+          <li>
+            <span class="bullet bull-pink">1</span>
+            <span><strong>24小時內發感謝訊息</strong><br>簡短真誠，可附上一篇脊椎保健小知識</span>
+          </li>
+          <li>
+            <span class="bullet bull-pink">2</span>
+            <span><strong>記錄客戶資料</strong><br>把客戶背景與對話重點丟進 ChatGPT 專案存檔</span>
+          </li>
+          <li>
+            <span class="bullet bull-pink">3</span>
+            <span><strong>設定追蹤節奏</strong><br>3天關心、7天提供資訊、1個月邀約體驗活動</span>
+          </li>
+          <li>
+            <span class="bullet bull-pink">4</span>
+            <span><strong>持續提供價值</strong><br>分享姿勢保健文章、脊椎小知識，維持專業存在感</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LAW 73855 -->
+  <section id="law">
+    <div class="section-header fade-in">
+      <div class="section-eyebrow">Communication Psychology</div>
+      <div class="section-title"><span>73855 法則</span>讓你的溝通質感升級</div>
+    </div>
+
+    <div class="glass-card fade-in" style="padding: 28px;">
+
+      <div class="law-hero">
+        <div class="law-formula">
+          <span class="law-eq">55% 肢體語言</span> ＋
+          <span class="law-eq">38% 聲音語調</span> ＋
+          <span class="law-eq">7% 文字內容</span>
+          <br>＝ 100% 的溝通影響力
+        </div>
+      </div>
+
+      <div class="law-bars">
+        <div class="law-bar-card bar-body">
+          <div class="law-pct pct-blue">55%</div>
+          <div class="law-bar-title">肢體語言</div>
+          <div class="law-bar-sub">還沒開口<br>印象已決定</div>
+        </div>
+        <div class="law-bar-card bar-voice">
+          <div class="law-pct pct-gold">38%</div>
+          <div class="law-bar-title">聲音語調</div>
+          <div class="law-bar-sub">同一句話<br>語氣決定結果</div>
+        </div>
+        <div class="law-bar-card bar-word">
+          <div class="law-pct pct-teal">7%</div>
+          <div class="law-bar-title">文字內容</div>
+          <div class="law-bar-sub">話術不是背稿<br>是設計</div>
+        </div>
+      </div>
+
+      <div class="law-detail-grid">
+
+        <div class="law-expand">
+          <div class="law-expand-header" onclick="toggleLaw('l1', this)">
+            <div class="law-stripe stripe-blue"></div>
+            <div class="law-expand-head-text">
+              <h3>55% 肢體語言</h3>
+              <p>你的體態，就是蓓姿媞最有力的活廣告</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="law-expand-body" id="l1">
+            <div class="checklist">
+              <div class="check-item">
+                <span class="check-icon ci-blue">✓</span>
+                <span>挺胸站姿本身就是脊椎保護最好的示範，讓對方看見你就想到健康</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-blue">✓</span>
+                <span>眼神溫柔直視，傳遞關懷感而非壓迫感</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-blue">✓</span>
+                <span>坐姿略前傾，讓對方感受到「這個人真的在聽我說話」</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-blue">✓</span>
+                <span>避免交叉手臂，那會讓對方覺得你在防衛或不耐煩</span>
+              </div>
+            </div>
+            <div class="prompt-box" style="margin-top:16px">
+              <div class="prompt-label"><span class="dot"></span> 用 ChatGPT 練習</div>
+              <div class="prompt-text">幫我設計一個拜訪美玲時，
+從進門到坐下的肢體語言檢查清單，
+讓我在出發前可以對著鏡子練習。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="law-expand">
+          <div class="law-expand-header" onclick="toggleLaw('l2', this)">
+            <div class="law-stripe stripe-gold"></div>
+            <div class="law-expand-head-text">
+              <h3>38% 聲音語調</h3>
+              <p>溫柔關心 vs 堅定自信，用對場合</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="law-expand-body" id="l2">
+            <div class="checklist">
+              <div class="check-item">
+                <span class="check-icon ci-gold">✓</span>
+                <span>談到客戶身體痛點時：語速放慢、語氣溫柔，讓她感受到你真的在關心她</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-gold">✓</span>
+                <span>介紹產品效果時：語調堅定自信，傳遞你對蓓姿媞的信任</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-gold">✓</span>
+                <span>在關鍵字前後停頓 0.5 秒，讓重要的話「落地」有重量</span>
+              </div>
+              <div class="check-item">
+                <span class="check-icon ci-gold">✓</span>
+                <span>提問時語調上揚，讓對話保持輕鬆自然而非審訊感</span>
+              </div>
+            </div>
+            <div class="prompt-box" style="margin-top:16px">
+              <div class="prompt-label"><span class="dot"></span> 用 ChatGPT 練習</div>
+              <div class="prompt-text">幫我設計一段介紹蓓姿媞的話術，
+並標注哪些地方應該放慢語速、
+哪些地方要語氣堅定，方便我練習。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="law-expand">
+          <div class="law-expand-header" onclick="toggleLaw('l3', this)">
+            <div class="law-stripe stripe-teal"></div>
+            <div class="law-expand-head-text">
+              <h3>7% 文字內容</h3>
+              <p>從「以我為主」改成「以你為主」</p>
+            </div>
+            <span class="step-arrow">›</span>
+          </div>
+          <div class="law-expand-body" id="l3">
+            <div class="compare-row">
+              <div class="compare-bad">
+                <div class="compare-label label-bad">✕ 這樣說效果差</div>
+                <p>「我們的產品可以保護脊椎，你要不要考慮看看？」</p>
+              </div>
+              <div class="compare-good">
+                <div class="compare-label label-good">✓ 這樣說更有溫度</div>
+                <p>「很多跟你一樣的老師，用了之後說整個人輕鬆很多，你願意讓我幫你了解看看嗎？」</p>
+              </div>
+            </div>
+            <div class="prompt-box" style="margin-top:16px">
+              <div class="prompt-label"><span class="dot"></span> 用 ChatGPT 優化你的話術</div>
+              <div class="prompt-text">幫我把這段話術重新設計，
+以蓓姿媞脊椎保護為背景，
+讓它更以對方的健康需求為出發點，
+語氣像朋友關心而非業務推銷：
+
+【貼上你的話術】</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <div class="closing-section fade-in">
+    <span class="closing-icon">🌿</span>
+    <h2>
+      ChatGPT 不是要取代你作為<br>
+      蓓姿媞代言人的<span class="highlight">溫度與熱情</span>
+    </h2>
+    <p>
+      而是讓你每次準備更充分、每次追蹤更貼心<br>
+      讓每一位美玲都感受到——<br>
+      <strong>「這個人，真的很在乎我的健康。」</strong>
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2025 蓓姿媞美麗代言人系統教學 · 用 AI 賦能，讓健康更有溫度</p>
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('progressBar').style.width = scrolled + '%';
+  });
+
+  // Toggle steps
+  function toggleStep(id, headerEl) {
+    const body = document.getElementById(id);
+    const arrow = headerEl.querySelector('.step-arrow');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    arrow.classList.toggle('open', !isOpen);
+  }
+
+  // Toggle law sections
+  function toggleLaw(id, headerEl) {
+    const body = document.getElementById(id);
+    const arrow = headerEl.querySelector('.step-arrow');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    arrow.classList.toggle('open', !isOpen);
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Auto-open first step
+  document.getElementById('s1').classList.add('open');
+  document.querySelector('[onclick="toggleStep(\'s1\', this)"] .step-arrow').classList.add('open');
+</script>
+
+</body>
+</html>
